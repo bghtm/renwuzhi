@@ -111,6 +111,22 @@
    "height": 960,
    "seconds": 282.0,
    "mode": "remux"
+  },
+  "ep12.mp4": {
+   "src": "files/video/%E8%B7%A8%E5%9C%88%E4%BA%BA%E7%89%A9%E5%BF%97%E6%9E%81%E9%80%9F%E7%89%88%EF%BC%8812%EF%BC%89.mp4",
+   "bytes": 22541394,
+   "width": 1728,
+   "height": 960,
+   "seconds": 458.0,
+   "mode": "x264 crf22 @1728w"
+  },
+  "ep13.mp4": {
+   "src": "files/video/%E8%B7%A8%E5%9C%88%E4%BA%BA%E7%89%A9%E5%BF%97%E6%9E%81%E9%80%9F%E7%89%88%EF%BC%8813%EF%BC%89.mp4",
+   "bytes": 27292316,
+   "width": 1728,
+   "height": 960,
+   "seconds": 593.7,
+   "mode": "x264 crf22 @1728w"
   }
  }
 }

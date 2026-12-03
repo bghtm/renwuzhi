@@ -421,6 +421,7 @@ def main():
                 coverSrc=m.get("cover"),
                 video=video, variants=variants, ppt=ppt,
                 slideKey=slide_key, slides=slides,
+                subtitles=m.get("subtitles") or None,
             )
             (extras if item["kind"] == "extra" else episodes).append(item)
             known.add(eid)

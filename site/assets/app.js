@@ -518,6 +518,30 @@
     return 'none';
   }
 
+  /* 字幕：用 fetch + Blob 喂给 <track>，不依赖静态托管的 .vtt MIME 是否正确 */
+  function attachSubtitles(vid, item) {
+    if (!item.subtitles) return;
+    fetch(item.subtitles, { cache: 'no-cache' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      })
+      .then(function (text) {
+        var url = URL.createObjectURL(new Blob([text], { type: 'text/vtt' }));
+        var track = document.createElement('track');
+        track.kind = 'subtitles';
+        track.label = '中文';
+        track.srclang = 'zh';
+        track.default = true;
+        track.src = url;
+        track.addEventListener('load', function () {
+          try { track.track.mode = 'showing'; } catch (e) {}
+        });
+        vid.appendChild(track);
+      })
+      .catch(function () { /* 字幕失败不影响视频 */ });
+  }
+
   function bindDetail(item) {
     var vid = document.getElementById('vid');
     var verSel = document.getElementById('verSel');
@@ -528,6 +552,7 @@
     var current = item.video;
     vid.poster = item.cover;
     attachSource(vid, current);
+    attachSubtitles(vid, item);
 
     var restore = savedTime(item.id);
     var restored = false;

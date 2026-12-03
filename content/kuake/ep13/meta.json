@@ -1,0 +1,34 @@
+{
+ "id": "ep13",
+ "series": "kuake",
+ "num": 13,
+ "kind": "episode",
+ "title": "跨圈人物志极速版（13）",
+ "topic": "专题篇：无锡（苏南）",
+ "guests": [
+  "辰夕",
+  "Grin",
+  "小熊",
+  "依若雪"
+ ],
+ "summary": "本期收录 4 位人物档案",
+ "slideKey": "ep13",
+ "cover": "content/kuake/ep13/cover.png",
+ "deck": "content/kuake/ep13/deck.pptx",
+ "video": {
+  "file": "D:\\code\\web\\kuake-renwuzhi\\跨圈人物志极速版\\跨圈人物志极速版（13）.mp4",
+  "url": "",
+  "size": 81861299,
+  "sizeText": "78.1 MB",
+  "duration": 593.66,
+  "width": 1728,
+  "height": 1080
+ },
+ "variants": [],
+ "ppt": {
+  "url": "",
+  "downloadName": "跨圈人物志极速版（13）配套PPT.pptx"
+ },
+ "videoDownloadName": "跨圈人物志极速版（13）.mp4",
+ "subtitles": "files/subtitles/%E8%B7%A8%E5%9C%88%E4%BA%BA%E7%89%A9%E5%BF%97%E6%9E%81%E9%80%9F%E7%89%88%EF%BC%8813%EF%BC%89.vtt"
+}

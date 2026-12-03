@@ -10,9 +10,9 @@
   "mode": "local",
   "stats": {
    "series": 2,
-   "episodes": 13,
-   "videos": 14,
-   "slides": 125,
+   "episodes": 15,
+   "videos": 16,
+   "slides": 156,
    "resources": 3
   }
  },
@@ -27,10 +27,10 @@
    "accent": "pink",
    "tagline": "记录人物行为成就与争议的公开资料档案",
    "blurb": "从跨性别社群出发，把公开资料里的人物行为、成就与争议整理成档案；每期配一份可翻页的配套 PPT。",
-   "count": 11,
+   "count": 13,
    "collections": 1,
-   "slides": 105,
-   "videos": 12
+   "slides": 136,
+   "videos": 14
   },
   {
    "id": "od",
@@ -785,6 +785,133 @@
    ]
   },
   {
+   "id": "ep12",
+   "kind": "episode",
+   "series": "kuake",
+   "num": 12,
+   "numText": "12",
+   "tag": null,
+   "title": "跨圈人物志极速版（12）",
+   "topic": "专题篇：岛娘补充、琴音",
+   "guests": [
+    "柯蕾特・アナスタシア",
+    "琴春"
+   ],
+   "summary": "本期收录 2 位人物档案",
+   "cover": "media/covers/ep12.webp",
+   "coverThumb": "media/covers/ep12-thumb.webp",
+   "coverSrc": "content/kuake/ep12/cover.png",
+   "video": {
+    "src": "/v/ep12.mp4",
+    "download": "files/video/%E8%B7%A8%E5%9C%88%E4%BA%BA%E7%89%A9%E5%BF%97%E6%9E%81%E9%80%9F%E7%89%88%EF%BC%8812%EF%BC%89.mp4",
+    "size": 68934147,
+    "sizeText": "65.7 MB",
+    "duration": 458.04,
+    "width": 1728,
+    "height": 1080,
+    "durationText": "7:38",
+    "mp4": {
+     "src": "files/video/%E8%B7%A8%E5%9C%88%E4%BA%BA%E7%89%A9%E5%BF%97%E6%9E%81%E9%80%9F%E7%89%88%EF%BC%8812%EF%BC%89.mp4",
+     "bytes": 22541394,
+     "width": 1728,
+     "height": 960,
+     "seconds": 458.0,
+     "mode": "x264 crf22 @1728w"
+    }
+   },
+   "variants": [],
+   "ppt": {
+    "download": "files/%E8%B7%A8%E5%9C%88%E4%BA%BA%E7%89%A9%E5%BF%97%E6%9E%81%E9%80%9F%E7%89%88%EF%BC%8812%EF%BC%89%E9%85%8D%E5%A5%97PPT.pptx",
+    "size": 7097640,
+    "sizeText": "6.8 MB",
+    "slides": 13
+   },
+   "slideKey": "ep12",
+   "slides": [
+    "media/slides/ep12/01.webp",
+    "media/slides/ep12/02.webp",
+    "media/slides/ep12/03.webp",
+    "media/slides/ep12/04.webp",
+    "media/slides/ep12/05.webp",
+    "media/slides/ep12/06.webp",
+    "media/slides/ep12/07.webp",
+    "media/slides/ep12/08.webp",
+    "media/slides/ep12/09.webp",
+    "media/slides/ep12/10.webp",
+    "media/slides/ep12/11.webp",
+    "media/slides/ep12/12.webp",
+    "media/slides/ep12/13.webp"
+   ],
+   "subtitles": null
+  },
+  {
+   "id": "ep13",
+   "kind": "episode",
+   "series": "kuake",
+   "num": 13,
+   "numText": "13",
+   "tag": null,
+   "title": "跨圈人物志极速版（13）",
+   "topic": "专题篇：无锡（苏南）",
+   "guests": [
+    "辰夕",
+    "Grin",
+    "小熊",
+    "依若雪"
+   ],
+   "summary": "本期收录 4 位人物档案",
+   "cover": "media/covers/ep13.webp",
+   "coverThumb": "media/covers/ep13-thumb.webp",
+   "coverSrc": "content/kuake/ep13/cover.png",
+   "video": {
+    "src": "/v/ep13.mp4",
+    "download": "files/video/%E8%B7%A8%E5%9C%88%E4%BA%BA%E7%89%A9%E5%BF%97%E6%9E%81%E9%80%9F%E7%89%88%EF%BC%8813%EF%BC%89.mp4",
+    "size": 81861299,
+    "sizeText": "78.1 MB",
+    "duration": 593.66,
+    "width": 1728,
+    "height": 1080,
+    "durationText": "9:54",
+    "mp4": {
+     "src": "files/video/%E8%B7%A8%E5%9C%88%E4%BA%BA%E7%89%A9%E5%BF%97%E6%9E%81%E9%80%9F%E7%89%88%EF%BC%8813%EF%BC%89.mp4",
+     "bytes": 27292316,
+     "width": 1728,
+     "height": 960,
+     "seconds": 593.7,
+     "mode": "x264 crf22 @1728w"
+    }
+   },
+   "variants": [],
+   "ppt": {
+    "download": "files/%E8%B7%A8%E5%9C%88%E4%BA%BA%E7%89%A9%E5%BF%97%E6%9E%81%E9%80%9F%E7%89%88%EF%BC%8813%EF%BC%89%E9%85%8D%E5%A5%97PPT.pptx",
+    "size": 20505822,
+    "sizeText": "19.6 MB",
+    "slides": 18
+   },
+   "slideKey": "ep13",
+   "slides": [
+    "media/slides/ep13/01.webp",
+    "media/slides/ep13/02.webp",
+    "media/slides/ep13/03.webp",
+    "media/slides/ep13/04.webp",
+    "media/slides/ep13/05.webp",
+    "media/slides/ep13/06.webp",
+    "media/slides/ep13/07.webp",
+    "media/slides/ep13/08.webp",
+    "media/slides/ep13/09.webp",
+    "media/slides/ep13/10.webp",
+    "media/slides/ep13/11.webp",
+    "media/slides/ep13/12.webp",
+    "media/slides/ep13/13.webp",
+    "media/slides/ep13/14.webp",
+    "media/slides/ep13/15.webp",
+    "media/slides/ep13/16.webp",
+    "media/slides/ep13/17.webp",
+    "media/slides/ep13/18.webp"
+   ],
+   "subtitles": "files/subtitles/%E8%B7%A8%E5%9C%88%E4%BA%BA%E7%89%A9%E5%BF%97%E6%9E%81%E9%80%9F%E7%89%88%EF%BC%8813%EF%BC%89.vtt"
+  },
+  {
    "id": "od01",
    "kind": "episode",
    "series": "od",
@@ -897,7 +1024,8 @@
     "media/slides/od02/09.webp",
     "media/slides/od02/10.webp",
     "media/slides/od02/11.webp"
-   ]
+   ],
+   "subtitles": null
   }
  ],
  "extras": [
