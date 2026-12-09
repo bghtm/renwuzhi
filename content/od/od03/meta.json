@@ -1,0 +1,34 @@
+{
+ "id": "od03",
+ "series": "od",
+ "num": 3,
+ "kind": "episode",
+ "title": "药圈人物志极速版（3）",
+ "topic": "第 3 期 · 4 位新嘉宾",
+ "guests": [
+  "三崎",
+  "***",
+  "安那其联盟的三次方",
+  "芳沈"
+ ],
+ "summary": "本期收录 4 位人物档案",
+ "slideKey": "od03",
+ "cover": "content/od/od03/cover.png",
+ "deck": "content/od/od03/deck.pptx",
+ "video": {
+  "file": "D:\\code\\web\\kuake-renwuzhi\\跨圈人物志极速版\\药圈人物志极速版（3）.mp4",
+  "url": "",
+  "size": 38082322,
+  "sizeText": "36.3 MB",
+  "duration": 303.04,
+  "width": 1728,
+  "height": 1080
+ },
+ "variants": [],
+ "ppt": {
+  "url": "",
+  "downloadName": "药圈人物志极速版（03）配套PPT.pptx"
+ },
+ "videoDownloadName": "药圈人物志极速版（03）.mp4",
+ "subtitles": "files/subtitles/%E8%8D%AF%E5%9C%88%E4%BA%BA%E7%89%A9%E5%BF%97%E6%9E%81%E9%80%9F%E7%89%88%EF%BC%883%EF%BC%89.vtt"
+}

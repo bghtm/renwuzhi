@@ -4,7 +4,7 @@
 `node tools/export-pages.mjs` 产出的 `dist/` 直接发布即可，不依赖任何外部存储。
 
 ```
-仓库 ≈ 490 MB          发布出来的站点 ≈ 456 MB
+仓库 ≈ 505 MB          发布出来的站点 ≈ 471 MB
   site/files/video/   视频 MP4（每期 9–38 MB）                 ≈ 343 MB
   site/files/         配套 PPT 原件                            ≈ 69 MB
   site/media/         封面 + 逐页幻灯片（WebP）                 ≈ 10 MB
@@ -34,7 +34,7 @@
 ```bash
 # 1) 有新素材时：生成/更新视频、数据、静态包
 python tools/make-mp4.py          # HLS 旧切片在的话无损 remux，几秒一个；不在则从原片编码
-node tools/export-pages.mjs       # → dist/（约 456 MB，自动 .nojekyll）
+node tools/export-pages.mjs       # → dist/（约 471 MB，自动 .nojekyll）
 
 # 2) 推到 GitHub
 git add -A

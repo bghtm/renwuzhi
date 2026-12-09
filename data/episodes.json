@@ -10,9 +10,9 @@
   "mode": "local",
   "stats": {
    "series": 2,
-   "episodes": 15,
-   "videos": 16,
-   "slides": 156,
+   "episodes": 16,
+   "videos": 17,
+   "slides": 164,
    "resources": 3
   }
  },
@@ -42,10 +42,10 @@
    "accent": "dark",
    "tagline": "记录药圈人物的贡献与相关争议",
    "blurb": "记录药圈里人物的贡献与相关争议，按人物建档，接受公开投稿与更正。封面与版式使用 OD 黑白档案风格。",
-   "count": 2,
+   "count": 3,
    "collections": 0,
-   "slides": 20,
-   "videos": 2
+   "slides": 28,
+   "videos": 3
   }
  ],
  "episodes": [
@@ -1026,6 +1026,63 @@
     "media/slides/od02/11.webp"
    ],
    "subtitles": null
+  },
+  {
+   "id": "od03",
+   "kind": "episode",
+   "series": "od",
+   "num": 3,
+   "numText": "03",
+   "tag": null,
+   "title": "药圈人物志极速版（3）",
+   "topic": "第 3 期 · 4 位新嘉宾",
+   "guests": [
+    "三崎",
+    "***",
+    "安那其联盟的三次方",
+    "芳沈"
+   ],
+   "summary": "本期收录 4 位人物档案",
+   "cover": "media/covers/od03.webp",
+   "coverThumb": "media/covers/od03-thumb.webp",
+   "coverSrc": "content/od/od03/cover.png",
+   "video": {
+    "src": "/v/od03.mp4",
+    "download": "files/video/%E8%8D%AF%E5%9C%88%E4%BA%BA%E7%89%A9%E5%BF%97%E6%9E%81%E9%80%9F%E7%89%88%EF%BC%8803%EF%BC%89.mp4",
+    "size": 38082322,
+    "sizeText": "36.3 MB",
+    "duration": 303.04,
+    "width": 1728,
+    "height": 1080,
+    "durationText": "5:03",
+    "mp4": {
+     "src": "files/video/%E8%8D%AF%E5%9C%88%E4%BA%BA%E7%89%A9%E5%BF%97%E6%9E%81%E9%80%9F%E7%89%88%EF%BC%8803%EF%BC%89.mp4",
+     "bytes": 12500057,
+     "width": 1696,
+     "height": 928,
+     "seconds": 303.0,
+     "mode": "x264 crf22 @1728w"
+    }
+   },
+   "variants": [],
+   "ppt": {
+    "download": "files/%E8%8D%AF%E5%9C%88%E4%BA%BA%E7%89%A9%E5%BF%97%E6%9E%81%E9%80%9F%E7%89%88%EF%BC%8803%EF%BC%89%E9%85%8D%E5%A5%97PPT.pptx",
+    "size": 3166127,
+    "sizeText": "3.0 MB",
+    "slides": 8
+   },
+   "slideKey": "od03",
+   "slides": [
+    "media/slides/od03/01.webp",
+    "media/slides/od03/02.webp",
+    "media/slides/od03/03.webp",
+    "media/slides/od03/04.webp",
+    "media/slides/od03/05.webp",
+    "media/slides/od03/06.webp",
+    "media/slides/od03/07.webp",
+    "media/slides/od03/08.webp"
+   ],
+   "subtitles": "files/subtitles/%E8%8D%AF%E5%9C%88%E4%BA%BA%E7%89%A9%E5%BF%97%E6%9E%81%E9%80%9F%E7%89%88%EF%BC%883%EF%BC%89.vtt"
   }
  ],
  "extras": [
