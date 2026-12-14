@@ -595,37 +595,32 @@
           '<h2><span class="mark"></span>字幕文本<span class="pages" id="subsPages">' + esc(cnt) + '</span></h2>' +
           '<div class="deck-tools">' +
             (has
-              ? '<span class="hint">默认不加载</span><button class="mini" type="button" id="loadSubsBtn">' + ICO.file + ' 加载字幕文本</button>'
+              ? '<span class="hint">视频字幕默认关闭</span><button class="mini" type="button" id="videoSubBtn">' + ICO.deck + ' 开启视频字幕</button>'
               : '') +
           '</div>' +
         '</div>' +
         '<div class="subs-body" id="subsBody">' +
           (has
-            ? '<p class="subs-placeholder">字幕以 srt 文字形式显示在这里；默认不加载，点击「加载字幕文本」后显示全部字幕，点击时间可跳转到视频对应位置。</p>'
+            ? '<p class="subs-placeholder">字幕加载中…</p>'
             : '<p class="subs-placeholder">本期暂无字幕文件。</p>') +
         '</div>' +
       '</section>';
   }
 
   function bindSubs(item, vid) {
-    var btn = document.getElementById('loadSubsBtn');
+    var btn = document.getElementById('videoSubBtn');
     var body = document.getElementById('subsBody');
     var pages = document.getElementById('subsPages');
-    if (!btn || !body || !item.subtitles) return;
-    var loaded = false;
-    var open = false;
-    var loading = false;
+    if (!body || !item.subtitles) return;
     var cues = null;
+    var vttText = '';
     var track = null;
-
-    function setBtn(openState) {
-      btn.innerHTML = ICO.file + (openState ? ' 收起字幕文本' : ' 显示字幕文本');
-    }
+    var videoSubOn = false;
 
     function renderList() {
       var meta = document.createElement('p');
       meta.className = 'subs-meta';
-      meta.textContent = '已加载 ' + cues.length + ' 条字幕 · 点击时间可跳转播放';
+      meta.textContent = '共 ' + cues.length + ' 条字幕 · 点击时间跳到视频对应位置';
       var list = document.createElement('ol');
       list.className = 'subs-list';
       for (var i = 0; i < cues.length; i++) {
@@ -654,62 +649,53 @@
       body.appendChild(list);
     }
 
-    function load() {
-      if (loading) return Promise.resolve();
-      loading = true;
-      btn.disabled = true;
-      btn.textContent = '加载中…';
-      return fetch(item.subtitles, { cache: 'no-cache' })
-        .then(function (r) {
-          if (!r.ok) throw new Error('HTTP ' + r.status);
-          return r.text();
-        })
-        .then(function (text) {
-          cues = parseVttCues(text);
-          if (!cues.length) throw new Error('字幕内容为空');
-          loaded = true;
-          loading = false;
-          btn.disabled = false;
-          if (pages) pages.textContent = 'SRT · ' + cues.length + ' 条';
-          if (!track) {
-            var url = URL.createObjectURL(new Blob([text], { type: 'text/vtt' }));
-            track = document.createElement('track');
-            track.kind = 'subtitles';
-            track.label = '中文';
-            track.srclang = 'zh';
-            track.default = true;
-            track.src = url;
-            track.addEventListener('load', function () {
-              try { track.track.mode = 'showing'; } catch (e) {}
-            });
-            vid.appendChild(track);
-            setTimeout(function () {
-              try { if (track.track) track.track.mode = 'showing'; } catch (e) {}
-            }, 80);
-          }
-          renderList();
-          open = true;
-          body.hidden = false;
-          setBtn(true);
-        })
-        .catch(function (err) {
-          loading = false;
-          btn.disabled = false;
-          setBtn(false);
-          body.hidden = false;
-          body.innerHTML = '<p class="subs-placeholder">字幕加载失败：' + esc(err.message) + '。请稍后重试。</p>';
-        });
+    function setVideoSub(on) {
+      if (!btn || !cues) return;
+      if (on) {
+        if (!track) {
+          var url = URL.createObjectURL(new Blob([vttText], { type: 'text/vtt' }));
+          track = document.createElement('track');
+          track.kind = 'subtitles';
+          track.label = '中文';
+          track.srclang = 'zh';
+          track.src = url;
+          track.addEventListener('load', function () {
+            try { if (videoSubOn) track.track.mode = 'showing'; } catch (e) {}
+          });
+          vid.appendChild(track);
+        }
+        videoSubOn = true;
+        try { if (track.track) track.track.mode = 'showing'; } catch (e) {}
+        setTimeout(function () { try { if (videoSubOn && track.track) track.track.mode = 'showing'; } catch (e) {} }, 80);
+        btn.innerHTML = ICO.deck + ' 关闭视频字幕';
+      } else {
+        videoSubOn = false;
+        try { if (track && track.track) track.track.mode = 'disabled'; } catch (e) {}
+        btn.innerHTML = ICO.deck + ' 开启视频字幕';
+      }
     }
 
-    btn.addEventListener('click', function () {
-      if (!loaded) {
-        load();
-        return;
-      }
-      open = !open;
-      body.hidden = !open;
-      setBtn(open);
-    });
+    // 字幕列表默认直接加载；视频内嵌字幕默认关闭（不创建 track），需要时点按钮开启
+    fetch(item.subtitles, { cache: 'no-cache' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      })
+      .then(function (text) {
+        vttText = text;
+        cues = parseVttCues(text);
+        if (!cues.length) throw new Error('字幕内容为空');
+        if (pages) pages.textContent = 'SRT · ' + cues.length + ' 条';
+        renderList();
+        if (btn) {
+          btn.addEventListener('click', function () {
+            setVideoSub(!videoSubOn);
+          });
+        }
+      })
+      .catch(function (err) {
+        body.innerHTML = '<p class="subs-placeholder">字幕加载失败：' + esc(err.message) + '。请刷新页面重试。</p>';
+      });
   }
 
   function bindDetail(item) {
