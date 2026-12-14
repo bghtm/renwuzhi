@@ -18,7 +18,10 @@
     slide: 1,
     autoplay: false,
     homeScroll: 0,
-    detail: null
+    detail: null,
+    pendingTime: null,
+    subsIndex: null,
+    subsPromise: null
   };
 
   var PROGRESS_KEY = 'kw-progress-v1';
@@ -77,8 +80,28 @@
     chevR: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>',
     expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5V4h5.5M20 14.5V20h-5.5M20 9.5V4h-5.5M4 14.5V20h5.5"/></svg>',
     video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 11l6-3.2v8.4l-6-3.2z"/></svg>',
-    file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h7l5 5V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/><path d="M13 3.5V9h5"/></svg>'
+    file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h7l5 5V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/><path d="M13 3.5V9h5"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>'
   };
+
+  /* 人物列表：嘉宾 + 「上集补充 / 上期补充」人员（补充人员带标记） */
+  function allPeople(item) {
+    var list = [];
+    var i;
+    for (i = 0; i < (item.guests || []).length; i++) list.push({ name: item.guests[i], supp: false });
+    for (i = 0; i < (item.supplements || []).length; i++) {
+      var s = item.supplements[i];
+      if (s && s.name) list.push({ name: s.name, supp: true, label: s.label || '补充' });
+    }
+    return list;
+  }
+
+  function chipHTML(p) {
+    if (p.supp) {
+      return '<li class="chip chip-supp" title="' + esc(p.label) + '"><span class="chip-supp-tag">补充</span>' + esc(p.name) + '</li>';
+    }
+    return '<li class="chip">' + esc(p.name) + '</li>';
+  }
 
   /* --------------------------------------------------------------- home view */
   function cardHTML(item) {
@@ -91,10 +114,15 @@
       : '<p class="card-topic is-empty">' + esc(item.summary) + '</p>';
 
     var chips = '';
-    var shown = item.guests.slice(0, 4);
-    for (var i = 0; i < shown.length; i++) chips += '<li class="chip">' + esc(shown[i]) + '</li>';
-    if (item.guests.length > shown.length) {
-      chips += '<li class="chip chip-more">+' + (item.guests.length - shown.length) + '</li>';
+    var people = allPeople(item);
+    var regular = people.filter(function (p) { return !p.supp; });
+    var supps = people.filter(function (p) { return p.supp; });
+    var shown = supps.length
+      ? regular.slice(0, 3).concat(supps.slice(0, 2))
+      : regular.slice(0, 4);
+    for (var i = 0; i < shown.length; i++) chips += chipHTML(shown[i]);
+    if (people.length > shown.length) {
+      chips += '<li class="chip chip-more">+' + (people.length - shown.length) + '</li>';
     }
 
     var t = savedTime(item.id);
@@ -256,6 +284,23 @@
           '</div>' : '') +
         '</section>' +
 
+        '<section class="section search-section" id="search">' +
+          '<div class="section-head">' +
+            '<div><h2><span class="mark"></span>搜索档案</h2>' +
+            '<p class="sub">按人物名称（含补充人物）、期数标题或字幕文字搜索，直接定位到对应的期数。字幕索引在输入时按需加载。</p></div>' +
+            '<span class="count">人物 · 标题 · 字幕</span>' +
+          '</div>' +
+          '<div class="search-panel">' +
+            '<div class="search-row">' +
+              '<span class="search-icon" aria-hidden="true">' + ICO.search + '</span>' +
+              '<input id="searchInput" class="search-input" type="search" placeholder="搜索：人物 / 标题 / 字幕内容…" autocomplete="off" spellcheck="false" aria-label="搜索人物、标题、字幕">' +
+              '<button class="search-clear" type="button" id="searchClear" hidden aria-label="清空搜索">×</button>' +
+            '</div>' +
+            '<p class="search-hint">示例：岛娘、琴春（补充人物）、无锡、hello。搜索会匹配标题、专题、人物（含补充）以及字幕文本。</p>' +
+            '<div class="search-results" id="searchResults" hidden></div>' +
+          '</div>' +
+        '</section>' +
+
         '<section class="section" id="catalogues">' +
           '<div class="section-head">' +
             '<div><h2><span class="mark"></span>两个大分类</h2>' +
@@ -305,6 +350,7 @@
 
     viewHome.innerHTML = html;
     footerNote.textContent = site.rankNote + site.notice;
+    bindSearch();
   }
 
   /* ------------------------------------------------------------- detail view */
@@ -363,7 +409,8 @@
       : '<span class="detail-num">' + esc(item.tag) + '</span>';
 
     var chips = '';
-    for (var i = 0; i < item.guests.length; i++) chips += '<li class="chip">' + esc(item.guests[i]) + '</li>';
+    var people = allPeople(item);
+    for (var i = 0; i < people.length; i++) chips += chipHTML(people[i]);
 
     var pagesMode = siteMode() === 'pages';
     // 线上播的是预转的 MP4；规格按它显示（本地则显示原片规格）
@@ -445,6 +492,7 @@
         '</div>' +
 
         deckHTML(item) +
+        subsHTML(item) +
       '</div>';
 
     bindDetail(item);
@@ -518,28 +566,150 @@
     return 'none';
   }
 
-  /* 字幕：用 fetch + Blob 喂给 <track>，不依赖静态托管的 .vtt MIME 是否正确 */
-  function attachSubtitles(vid, item) {
-    if (!item.subtitles) return;
-    fetch(item.subtitles, { cache: 'no-cache' })
-      .then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.text();
-      })
-      .then(function (text) {
-        var url = URL.createObjectURL(new Blob([text], { type: 'text/vtt' }));
-        var track = document.createElement('track');
-        track.kind = 'subtitles';
-        track.label = '中文';
-        track.srclang = 'zh';
-        track.default = true;
-        track.src = url;
-        track.addEventListener('load', function () {
-          try { track.track.mode = 'showing'; } catch (e) {}
+  /* 字幕文本：每集详情页底部；默认不加载，点击按钮才 fetch 字幕文件并渲染 */
+  function parseVttCues(text) {
+    var cues = [];
+    var blocks = String(text || '').replace(/\r\n/g, '\n').split(/\n\s*\n/);
+    for (var i = 0; i < blocks.length; i++) {
+      var lines = blocks[i].split('\n').filter(function (l) { return l.trim() !== ''; });
+      var idx = -1;
+      for (var j = 0; j < lines.length; j++) {
+        if (lines[j].indexOf('-->') !== -1) { idx = j; break; }
+      }
+      if (idx < 0) continue;
+      var m = /(\d{1,2}):(\d{2}):(\d{2})[.,](\d{3})\s*-->/.exec(lines[idx]);
+      if (!m) continue;
+      var t = parseInt(m[1], 10) * 3600 + parseInt(m[2], 10) * 60 + parseInt(m[3], 10) + parseInt(m[4], 10) / 1000;
+      var txt = lines.slice(idx + 1).join(' ').trim();
+      if (txt) cues.push({ t: t, text: txt });
+    }
+    return cues;
+  }
+
+  function subsHTML(item) {
+    var has = !!item.subtitles;
+    var cnt = item.subtitleCount ? ('SRT · ' + item.subtitleCount + ' 条') : (has ? 'SRT' : '无字幕');
+    return '' +
+      '<section class="subs" id="subs">' +
+        '<div class="deck-head">' +
+          '<h2><span class="mark"></span>字幕文本<span class="pages" id="subsPages">' + esc(cnt) + '</span></h2>' +
+          '<div class="deck-tools">' +
+            (has
+              ? '<span class="hint">默认不加载</span><button class="mini" type="button" id="loadSubsBtn">' + ICO.file + ' 加载字幕文本</button>'
+              : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="subs-body" id="subsBody">' +
+          (has
+            ? '<p class="subs-placeholder">字幕以 srt 文字形式显示在这里；默认不加载，点击「加载字幕文本」后显示全部字幕，点击时间可跳转到视频对应位置。</p>'
+            : '<p class="subs-placeholder">本期暂无字幕文件。</p>') +
+        '</div>' +
+      '</section>';
+  }
+
+  function bindSubs(item, vid) {
+    var btn = document.getElementById('loadSubsBtn');
+    var body = document.getElementById('subsBody');
+    var pages = document.getElementById('subsPages');
+    if (!btn || !body || !item.subtitles) return;
+    var loaded = false;
+    var open = false;
+    var loading = false;
+    var cues = null;
+    var track = null;
+
+    function setBtn(openState) {
+      btn.innerHTML = ICO.file + (openState ? ' 收起字幕文本' : ' 显示字幕文本');
+    }
+
+    function renderList() {
+      var meta = document.createElement('p');
+      meta.className = 'subs-meta';
+      meta.textContent = '已加载 ' + cues.length + ' 条字幕 · 点击时间可跳转播放';
+      var list = document.createElement('ol');
+      list.className = 'subs-list';
+      for (var i = 0; i < cues.length; i++) {
+        (function (c) {
+          var li = document.createElement('li');
+          li.className = 'subs-item';
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'subs-time';
+          b.textContent = clock(c.t);
+          b.title = '跳到 ' + clock(c.t);
+          b.addEventListener('click', function () {
+            try { vid.currentTime = c.t; } catch (e) {}
+            vid.play().catch(function () {});
+          });
+          var sp = document.createElement('span');
+          sp.className = 'subs-text';
+          sp.textContent = c.text;
+          li.appendChild(b);
+          li.appendChild(sp);
+          list.appendChild(li);
+        })(cues[i]);
+      }
+      body.innerHTML = '';
+      body.appendChild(meta);
+      body.appendChild(list);
+    }
+
+    function load() {
+      if (loading) return Promise.resolve();
+      loading = true;
+      btn.disabled = true;
+      btn.textContent = '加载中…';
+      return fetch(item.subtitles, { cache: 'no-cache' })
+        .then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.text();
+        })
+        .then(function (text) {
+          cues = parseVttCues(text);
+          if (!cues.length) throw new Error('字幕内容为空');
+          loaded = true;
+          loading = false;
+          btn.disabled = false;
+          if (pages) pages.textContent = 'SRT · ' + cues.length + ' 条';
+          if (!track) {
+            var url = URL.createObjectURL(new Blob([text], { type: 'text/vtt' }));
+            track = document.createElement('track');
+            track.kind = 'subtitles';
+            track.label = '中文';
+            track.srclang = 'zh';
+            track.default = true;
+            track.src = url;
+            track.addEventListener('load', function () {
+              try { track.track.mode = 'showing'; } catch (e) {}
+            });
+            vid.appendChild(track);
+            setTimeout(function () {
+              try { if (track.track) track.track.mode = 'showing'; } catch (e) {}
+            }, 80);
+          }
+          renderList();
+          open = true;
+          body.hidden = false;
+          setBtn(true);
+        })
+        .catch(function (err) {
+          loading = false;
+          btn.disabled = false;
+          setBtn(false);
+          body.hidden = false;
+          body.innerHTML = '<p class="subs-placeholder">字幕加载失败：' + esc(err.message) + '。请稍后重试。</p>';
         });
-        vid.appendChild(track);
-      })
-      .catch(function () { /* 字幕失败不影响视频 */ });
+    }
+
+    btn.addEventListener('click', function () {
+      if (!loaded) {
+        load();
+        return;
+      }
+      open = !open;
+      body.hidden = !open;
+      setBtn(open);
+    });
   }
 
   function bindDetail(item) {
@@ -552,10 +722,21 @@
     var current = item.video;
     vid.poster = item.cover;
     attachSource(vid, current);
-    attachSubtitles(vid, item);
+    bindSubs(item, vid);
 
     var restore = savedTime(item.id);
     var restored = false;
+    var pendingTime = state.pendingTime;
+    state.pendingTime = null;
+    if (pendingTime != null && pendingTime > 0.5) {
+      restored = true;
+      var applyPending = function () {
+        try { vid.currentTime = pendingTime; } catch (e) {}
+        vid.play().catch(function () {});
+      };
+      if (vid.readyState >= 1) applyPending();
+      else vid.addEventListener('loadedmetadata', applyPending, { once: true });
+    }
 
     function applyResume(t) {
       if (restored || !t) return;
@@ -750,13 +931,160 @@
     render(state.slide || 1, { instant: true });
   }
 
+  /* ------------------------------------------------------------------ search */
+  function ensureSubtitlesIndex() {
+    if (state.subsIndex) return Promise.resolve(state.subsIndex);
+    if (state.subsPromise) return state.subsPromise;
+    state.subsPromise = fetch('data/subtitles.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) { state.subsIndex = j || {}; return state.subsIndex; })
+      .catch(function () { state.subsIndex = {}; return state.subsIndex; });
+    return state.subsPromise;
+  }
+
+  function hlText(text, q) {
+    var raw = String(text == null ? '' : text);
+    var lower = raw.toLowerCase();
+    var ql = String(q || '').toLowerCase();
+    if (!ql) return esc(raw);
+    var out = '';
+    var i = 0;
+    var idx;
+    while ((idx = lower.indexOf(ql, i)) !== -1) {
+      out += esc(raw.slice(i, idx)) + '<mark>' + esc(raw.slice(idx, idx + ql.length)) + '</mark>';
+      i = idx + ql.length;
+    }
+    return out + esc(raw.slice(i));
+  }
+
+  function runSearch(rawQuery) {
+    var box = document.getElementById('searchResults');
+    if (!box) return;
+    var q = String(rawQuery || '').trim();
+    if (!q) { box.hidden = true; box.innerHTML = ''; return; }
+    var nq = q.toLowerCase();
+    var all = state.data.episodes.concat(state.data.extras);
+    var subs = state.subsIndex || {};
+    var html = '';
+    var matched = 0;
+
+    all.forEach(function (item) {
+      var hits = [];
+      var i;
+      var series = seriesById(item.series);
+      var seriesShort = series ? series.short : '';
+
+      if ((item.title || '').toLowerCase().indexOf(nq) !== -1) {
+        hits.push('<a class="search-hit" href="#/ep/' + item.id + '"><span class="hit-kind">标题</span><span class="hit-text">' + hlText(item.title, q) + '</span></a>');
+      }
+      if (item.topic && item.topic.toLowerCase().indexOf(nq) !== -1) {
+        hits.push('<a class="search-hit" href="#/ep/' + item.id + '"><span class="hit-kind">专题</span><span class="hit-text">' + hlText(item.topic, q) + '</span></a>');
+      }
+      for (i = 0; i < (item.guests || []).length; i++) {
+        if (String(item.guests[i]).toLowerCase().indexOf(nq) !== -1) {
+          hits.push('<a class="search-hit" href="#/ep/' + item.id + '"><span class="hit-kind">人物</span><span class="hit-text">' + hlText(item.guests[i], q) + '</span></a>');
+        }
+      }
+      for (i = 0; i < (item.supplements || []).length; i++) {
+        var s = item.supplements[i];
+        if (s && s.name && String(s.name).toLowerCase().indexOf(nq) !== -1) {
+          hits.push('<a class="search-hit" href="#/ep/' + item.id + '"><span class="hit-kind hit-supp">补充</span><span class="hit-text">' + hlText(s.name, q) + '</span><span class="hit-extra">' + esc(s.label || '') + '</span></a>');
+        }
+      }
+      var cues = subs[item.id] || [];
+      var cueMatches = [];
+      for (i = 0; i < cues.length; i++) {
+        if (String(cues[i].text || '').toLowerCase().indexOf(nq) !== -1) cueMatches.push(cues[i]);
+      }
+      if (cueMatches.length) {
+        var shownCues = cueMatches.slice(0, 4);
+        for (i = 0; i < shownCues.length; i++) {
+          hits.push('<a class="search-hit is-sub" href="#/ep/' + item.id + '/t/' + shownCues[i].t.toFixed(2) + '"><span class="hit-kind">字幕</span><span class="hit-time">' + clock(shownCues[i].t) + '</span><span class="hit-text">' + hlText(shownCues[i].text, q) + '</span></a>');
+        }
+        if (cueMatches.length > shownCues.length) {
+          hits.push('<span class="search-more">还有 ' + (cueMatches.length - shownCues.length) + ' 条字幕匹配…</span>');
+        }
+      }
+      if (!hits.length) return;
+      matched++;
+      var numLabel = item.kind === 'episode' ? ('第 ' + item.numText + ' 期') : (item.tag || '补充');
+      html += '<div class="search-result">' +
+        '<a class="search-result-head" href="#/ep/' + item.id + '">' +
+          '<span class="search-result-series">' + esc(seriesShort) + '</span>' +
+          '<span class="search-result-num">' + esc(numLabel) + '</span>' +
+          '<strong>' + esc(item.title) + '</strong>' +
+          (item.topic ? '<span class="search-result-topic">' + esc(item.topic) + '</span>' : '') +
+        '</a>' +
+        '<div class="search-result-hits">' + hits.join('') + '</div>' +
+      '</div>';
+    });
+
+    if (!matched) {
+      box.innerHTML = '<p class="search-empty">没有找到匹配的期数。试试人物名、标题关键词或字幕原文。</p>';
+    } else {
+      box.innerHTML = '<p class="search-summary">找到 <b>' + matched + '</b> 期相关结果 · 点击人物 / 标题进入该期，点击字幕时间直接跳到对应片段</p>' + html;
+    }
+    box.hidden = false;
+  }
+
+  function bindSearch() {
+    var input = document.getElementById('searchInput');
+    var clear = document.getElementById('searchClear');
+    if (!input) return;
+    var timer = 0;
+    function refresh() {
+      var q = input.value;
+      if (clear) clear.hidden = !q;
+      if (!q.trim()) { runSearch(''); return; }
+      runSearch(q);
+      ensureSubtitlesIndex().then(function () {
+        if (input.value === q) runSearch(q);
+      });
+    }
+    input.addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(refresh, 120);
+    });
+    input.addEventListener('focus', function () {
+      ensureSubtitlesIndex().then(function () {
+        if (input.value.trim()) runSearch(input.value);
+      });
+    });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        var first = document.querySelector('#searchResults .search-result-head');
+        if (first) { e.preventDefault(); first.click(); }
+      } else if (e.key === 'Escape') {
+        input.value = '';
+        refresh();
+      }
+    });
+    if (clear) {
+      clear.addEventListener('click', function () {
+        input.value = '';
+        input.focus();
+        refresh();
+      });
+    }
+  }
+
   /* ----------------------------------------------------------------- routing */
   function parseRoute() {
     var raw = location.hash.replace(/^#\/?/, '');
     var seg = raw.split('/').filter(Boolean);
     if (seg[0] === 'ep' && seg[1]) {
-      var n = seg[2] === 's' ? parseInt(seg[3], 10) : null;
-      return { name: 'ep', id: seg[1], slide: isFinite(n) && n > 0 ? n : null };
+      var slide = null;
+      var time = null;
+      for (var i = 2; i < seg.length - 1; i++) {
+        if (seg[i] === 's') {
+          var n = parseInt(seg[i + 1], 10);
+          if (isFinite(n) && n > 0) slide = n;
+        } else if (seg[i] === 't') {
+          var t = parseFloat(seg[i + 1]);
+          if (isFinite(t) && t >= 0) time = t;
+        }
+      }
+      return { name: 'ep', id: seg[1], slide: slide, time: time };
     }
     return { name: 'home' };
   }
@@ -797,7 +1125,17 @@
       state.slide = r.slide || (prev.name === 'ep' && prev.id === r.id ? state.slide : 1) || 1;
       viewHome.hidden = true;
       viewEp.hidden = false;
+      if (prev.name === 'ep' && prev.id === r.id && r.time != null && state.detail) {
+        var curVid = state.detail.vid;
+        var jumpTo = function () {
+          try { curVid.currentTime = r.time; } catch (e) {}
+          curVid.play().catch(function () {});
+        };
+        if (curVid.readyState >= 1) jumpTo();
+        else curVid.addEventListener('loadedmetadata', jumpTo, { once: true });
+      }
       if (prev.name !== 'ep' || prev.id !== r.id) {
+        state.pendingTime = (r.time != null) ? r.time : null;
         renderDetail(item);
         if (r.slide && r.slide > 1) {
           var jumpDeck = function () {
@@ -846,15 +1184,18 @@
     if (state.route.name !== 'home' || !navTargets.length) return;
     var line = window.scrollY + 140; // 视口上方往下一点的位置
     var active = null;
+    var activeTop = -1;
+    var bottomTarget = navTargets[0];
     for (var i = 0; i < navTargets.length; i++) {
       var top = navTargets[i].el.offsetTop;
-      if (top <= line) active = navTargets[i];
+      if (top <= line && top > activeTop) { active = navTargets[i]; activeTop = top; }
+      if (top > bottomTarget.el.offsetTop) bottomTarget = navTargets[i];
     }
     if (!active) active = navTargets[0];
-    // 到底部时高亮最后一项（「关于」在页面最下方，不容易顶到基准线）
+    // 到底部时高亮页面最下方的那一项（「关于」在页面最下方，不容易顶到基准线）
     var doc = document.documentElement;
     if (window.scrollY + window.innerHeight >= doc.scrollHeight - 4) {
-      active = navTargets[navTargets.length - 1];
+      active = bottomTarget;
     }
     for (var j = 0; j < navTargets.length; j++) {
       navTargets[j].link.classList.toggle('is-active', navTargets[j] === active);
@@ -927,6 +1268,11 @@
       var n = document.getElementById('nextBtn');
       if (n) { while (!n.disabled) n.click(); }
     }
+  });
+
+  document.addEventListener('fullscreenchange', function () {
+    var stage = document.getElementById('stage');
+    if (stage) stage.classList.toggle('is-fs', document.fullscreenElement === stage);
   });
 
   window.addEventListener('scroll', function () {

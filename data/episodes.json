@@ -66,6 +66,7 @@
     "魔骨",
     "雪秋"
    ],
+   "supplements": [],
    "summary": "本期收录 6 位人物档案",
    "cover": "media/covers/ep01.webp",
    "coverThumb": "media/covers/ep01-thumb.webp",
@@ -147,6 +148,7 @@
     "唐毓文",
     "emo"
    ],
+   "supplements": [],
    "summary": "本期收录 5 位人物档案",
    "cover": "media/covers/ep02.webp",
    "coverThumb": "media/covers/ep02-thumb.webp",
@@ -238,6 +240,7 @@
     "N2O",
     "林莫"
    ],
+   "supplements": [],
    "summary": "本期收录 6 位人物档案",
    "cover": "media/covers/ep03.webp",
    "coverThumb": "media/covers/ep03-thumb.webp",
@@ -306,6 +309,7 @@
     "柠檬味软糖",
     "李松杰"
    ],
+   "supplements": [],
    "summary": "本期收录 4 位人物档案",
    "cover": "media/covers/ep04.webp",
    "coverThumb": "media/covers/ep04-thumb.webp",
@@ -360,6 +364,7 @@
     "蘑菇盆栽",
     "Aiko"
    ],
+   "supplements": [],
    "summary": "本期收录 4 位人物档案",
    "cover": "media/covers/ep05.webp",
    "coverThumb": "media/covers/ep05-thumb.webp",
@@ -429,6 +434,7 @@
     "環状線",
     "星野ふじ"
    ],
+   "supplements": [],
    "summary": "本期收录 4 位人物档案",
    "cover": "media/covers/ep06.webp",
    "coverThumb": "media/covers/ep06-thumb.webp",
@@ -484,6 +490,7 @@
     "鲨猫",
     "核弹"
    ],
+   "supplements": [],
    "summary": "本期收录 4 位人物档案",
    "cover": "media/covers/ep07.webp",
    "coverThumb": "media/covers/ep07-thumb.webp",
@@ -553,6 +560,7 @@
     "七三",
     "芙兰"
    ],
+   "supplements": [],
    "summary": "本期收录 6 位人物档案",
    "cover": "media/covers/ep08.webp",
    "coverThumb": "media/covers/ep08-thumb.webp",
@@ -610,6 +618,7 @@
     "紫喵",
     "小茶子"
    ],
+   "supplements": [],
    "summary": "本期收录 4 位人物档案",
    "cover": "media/covers/ep09.webp",
    "coverThumb": "media/covers/ep09-thumb.webp",
@@ -669,6 +678,12 @@
     "索瑟尔",
     "瑶瑶"
    ],
+   "supplements": [
+    {
+     "name": "小茶子",
+     "label": "上集补充"
+    }
+   ],
    "summary": "本期收录 6 位人物档案",
    "cover": "media/covers/ep10.webp",
    "coverThumb": "media/covers/ep10-thumb.webp",
@@ -727,6 +742,7 @@
    "guests": [
     "小岛 美奈子"
    ],
+   "supplements": [],
    "summary": "本期专题人物：小岛 美奈子",
    "cover": "media/covers/ep11.webp",
    "coverThumb": "media/covers/ep11-thumb.webp",
@@ -797,6 +813,7 @@
     "柯蕾特・アナスタシア",
     "琴春"
    ],
+   "supplements": [],
    "summary": "本期收录 2 位人物档案",
    "cover": "media/covers/ep12.webp",
    "coverThumb": "media/covers/ep12-thumb.webp",
@@ -859,6 +876,28 @@
     "小熊",
     "依若雪"
    ],
+   "supplements": [
+    {
+     "name": "琴春",
+     "label": "上集补充"
+    },
+    {
+     "name": "南宫",
+     "label": "第 8 期补充"
+    },
+    {
+     "name": "冬鸟",
+     "label": "第 8 期补充"
+    },
+    {
+     "name": "小南",
+     "label": "第 8 期补充"
+    },
+    {
+     "name": "七三",
+     "label": "第 8 期补充"
+    }
+   ],
    "summary": "本期收录 4 位人物档案",
    "cover": "media/covers/ep13.webp",
    "coverThumb": "media/covers/ep13-thumb.webp",
@@ -909,7 +948,8 @@
     "media/slides/ep13/17.webp",
     "media/slides/ep13/18.webp"
    ],
-   "subtitles": "files/subtitles/%E8%B7%A8%E5%9C%88%E4%BA%BA%E7%89%A9%E5%BF%97%E6%9E%81%E9%80%9F%E7%89%88%EF%BC%8813%EF%BC%89.vtt"
+   "subtitles": "files/subtitles/%E8%B7%A8%E5%9C%88%E4%BA%BA%E7%89%A9%E5%BF%97%E6%9E%81%E9%80%9F%E7%89%88%EF%BC%8813%EF%BC%89.vtt",
+   "subtitleCount": 303
   },
   {
    "id": "od01",
@@ -926,6 +966,7 @@
     "鼠尾草",
     "沐雨"
    ],
+   "supplements": [],
    "summary": "本期收录 4 位人物档案",
    "cover": "media/covers/od01.webp",
    "coverThumb": "media/covers/od01-thumb.webp",
@@ -981,6 +1022,16 @@
     "超级后后后藤",
     "爱德华",
     "天才少女伊蕾娜"
+   ],
+   "supplements": [
+    {
+     "name": "鸡哥",
+     "label": "上期补充"
+    },
+    {
+     "name": "沐雨",
+     "label": "上期补充"
+    }
    ],
    "summary": "本期收录 3 位人物档案",
    "cover": "media/covers/od02.webp",
@@ -1042,6 +1093,7 @@
     "安那其联盟的三次方",
     "芳沈"
    ],
+   "supplements": [],
    "summary": "本期收录 4 位人物档案",
    "cover": "media/covers/od03.webp",
    "coverThumb": "media/covers/od03-thumb.webp",
@@ -1082,7 +1134,8 @@
     "media/slides/od03/07.webp",
     "media/slides/od03/08.webp"
    ],
-   "subtitles": "files/subtitles/%E8%8D%AF%E5%9C%88%E4%BA%BA%E7%89%A9%E5%BF%97%E6%9E%81%E9%80%9F%E7%89%88%EF%BC%883%EF%BC%89.vtt"
+   "subtitles": "files/subtitles/%E8%8D%AF%E5%9C%88%E4%BA%BA%E7%89%A9%E5%BF%97%E6%9E%81%E9%80%9F%E7%89%88%EF%BC%883%EF%BC%89.vtt",
+   "subtitleCount": 147
   }
  ],
  "extras": [
@@ -1103,6 +1156,7 @@
     "魔骨",
     "雪秋"
    ],
+   "supplements": [],
    "summary": "本期收录 6 位人物档案",
    "cover": "media/covers/ep01b.webp",
    "coverThumb": "media/covers/ep01b-thumb.webp",

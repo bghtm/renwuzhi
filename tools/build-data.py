@@ -13,7 +13,7 @@ import shutil
 import subprocess
 import sys
 import zipfile
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
@@ -107,6 +107,7 @@ EPISODES = [
     dict(id="ep10", num=10, title="跨圈人物志极速版（10）",
          topic="专题篇：劳保跨、自恨跨",
          guests=["竹蜻蜓", "傻猫", "枣桐", "沐桃", "索瑟尔", "瑶瑶"],
+         supplements=[dict(name="小茶子", label="上集补充")],
          cover="10a.png", video=f"{E}（10）.mp4", variants=[],
          ppt=f"{E}（10）.pptx", slide_key="ep10"),
     dict(id="ep11", num=11, title="跨圈人物志极速版（11）", topic="专题篇：岛娘",
@@ -273,6 +274,7 @@ def main():
             num=n, numText=f"{n:02d}", tag=None,
             title=ep["title"], topic=ep["topic"],
             guests=ep["guests"],
+            supplements=ep.get("supplements") or [],
             summary=summary_text(ep["guests"], ep["topic"]),
             cover=f"media/covers/{ep['id']}.webp",
             coverThumb=f"media/covers/{ep['id']}-thumb.webp",
@@ -294,6 +296,7 @@ def main():
             id=ex["id"], kind="extra", series=ex["series"],
             num=None, numText=None, tag=ex["tag"],
             title=ex["title"], topic=ex["topic"], guests=ex["guests"],
+            supplements=ex.get("supplements") or [],
             summary=summary_text(ex["guests"], ex["topic"]),
             cover=f"media/covers/{ex['id']}.webp",
             coverThumb=f"media/covers/{ex['id']}-thumb.webp",
@@ -415,6 +418,7 @@ def main():
                 tag=m.get("tag"),
                 title=m.get("title") or eid, topic=m.get("topic"),
                 guests=m.get("guests") or [],
+                supplements=m.get("supplements") or [],
                 summary=m.get("summary") or summary_text(m.get("guests") or [], m.get("topic")),
                 cover=f"media/covers/{eid}.webp",
                 coverThumb=f"media/covers/{eid}-thumb.webp",
@@ -452,6 +456,21 @@ def main():
                 problems.append(f"下载文件名重复：{nm}（{seen[nm]} 与 {vname}）")
             seen[nm] = vname
 
+    # 字幕：从 site/files/subtitles/*.vtt 解析出文本，供搜索与每集详情页使用
+    site_data = os.path.join(ROOT, "site", "data")
+    subtitles_out = {}
+    for it in all_items:
+        rel = it.get("subtitles")
+        if not rel:
+            continue
+        sub_path = os.path.join(SITE, unquote(rel))
+        if not os.path.isfile(sub_path):
+            problems.append(f"{it['id']}: 找不到字幕文件 {rel}")
+            continue
+        cues = parse_vtt(sub_path)
+        subtitles_out[it["id"]] = cues
+        it["subtitleCount"] = len(cues)
+
     total_slides = sum(len(e["slides"]) for e in all_items)
     model = dict(
         site=dict(
@@ -475,10 +494,11 @@ def main():
     with open(os.path.join(DATA, "episodes.json"), "w", encoding="utf-8") as f:
         json.dump(model, f, ensure_ascii=False, indent=1)
     # the front-end loads this copy; site/ stays a pure static tree
-    site_data = os.path.join(ROOT, "site", "data")
     os.makedirs(site_data, exist_ok=True)
     with open(os.path.join(site_data, "episodes.json"), "w", encoding="utf-8") as f:
         json.dump(model, f, ensure_ascii=False, separators=(",", ":"))
+    with open(os.path.join(site_data, "subtitles.json"), "w", encoding="utf-8") as f:
+        json.dump(subtitles_out, f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(DATA, "media-map.json"), "w", encoding="utf-8") as f:
         json.dump(media_map, f, ensure_ascii=False, indent=1)
     # 只含「虚拟地址 → 下载文件名」，不含本机绝对路径；导出静态包时用这份（可安全提交）
@@ -498,6 +518,26 @@ def main():
         print(f"content/ 新增：{', '.join(added)}")
     for p in problems:
         print("PROBLEM:", p)
+
+
+def parse_vtt(path):
+    """解析 WebVTT → [{t: 秒, text: 文本}]"""
+    cues = []
+    raw = open(path, encoding="utf-8-sig").read().replace("\r\n", "\n").replace("\r", "\n")
+    blocks = re.split(r"\n\s*\n", raw)
+    for block in blocks:
+        lines = [l for l in block.split("\n") if l.strip() != ""]
+        idx = next((i for i, l in enumerate(lines) if "-->" in l), None)
+        if idx is None:
+            continue
+        m = re.match(r"(\d{1,2}):(\d{2}):(\d{2})[.,](\d{3})\s*-->\s*(\d{1,2}):(\d{2}):(\d{2})[.,](\d{3})", lines[idx])
+        if not m:
+            continue
+        t = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + int(m.group(3)) + int(m.group(4)) / 1000.0
+        text = " ".join(lines[idx + 1:]).strip()
+        if text:
+            cues.append(dict(t=round(t, 2), text=text))
+    return cues
 
 
 def summary_text(guests, topic):

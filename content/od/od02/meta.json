@@ -28,5 +28,15 @@
   "url": "",
   "downloadName": "药圈人物志极速版（02）配套PPT.pptx"
  },
- "videoDownloadName": "药圈人物志极速版（02）.mp4"
+ "videoDownloadName": "药圈人物志极速版（02）.mp4",
+ "supplements": [
+  {
+   "name": "鸡哥",
+   "label": "上期补充"
+  },
+  {
+   "name": "沐雨",
+   "label": "上期补充"
+  }
+ ]
 }

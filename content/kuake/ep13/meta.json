@@ -30,5 +30,27 @@
   "downloadName": "跨圈人物志极速版（13）配套PPT.pptx"
  },
  "videoDownloadName": "跨圈人物志极速版（13）.mp4",
- "subtitles": "files/subtitles/%E8%B7%A8%E5%9C%88%E4%BA%BA%E7%89%A9%E5%BF%97%E6%9E%81%E9%80%9F%E7%89%88%EF%BC%8813%EF%BC%89.vtt"
+ "subtitles": "files/subtitles/%E8%B7%A8%E5%9C%88%E4%BA%BA%E7%89%A9%E5%BF%97%E6%9E%81%E9%80%9F%E7%89%88%EF%BC%8813%EF%BC%89.vtt",
+ "supplements": [
+  {
+   "name": "琴春",
+   "label": "上集补充"
+  },
+  {
+   "name": "南宫",
+   "label": "第 8 期补充"
+  },
+  {
+   "name": "冬鸟",
+   "label": "第 8 期补充"
+  },
+  {
+   "name": "小南",
+   "label": "第 8 期补充"
+  },
+  {
+   "name": "七三",
+   "label": "第 8 期补充"
+  }
+ ]
 }
